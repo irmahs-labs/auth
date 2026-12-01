@@ -15,20 +15,20 @@
     "fix": "ultracite fix"
   },
   "dependencies": {
-    "@hono/node-server": "^2.1.5",
-    "better-auth": "^1.7.10",
-    "hono": "^4.13.13",
+    "@hono/node-server": "^2.1.11",
+    "better-auth": "^1.7.29",
+    "hono": "^4.13.23",
     "pg": "^8.23.1"
   },
   "devDependencies": {
-    "@types/node": "^26.6.5",
+    "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
-    "oxfmt": "^0.73.0",
-    "oxlint": "^1.89.0",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "ultracite": "^8.0.1",
-    "vitest": "^5.0.5"
+    "ultracite": "^8.3.1",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=22"
