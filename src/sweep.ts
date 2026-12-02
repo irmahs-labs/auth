@@ -16,6 +16,24 @@ where u."updatedAt" < now() - interval '${INACTIVE}'
     where s."userId" = u."id" and s."updatedAt" >= now() - interval '${INACTIVE}'
   )`;
 
+/**
+ * Deletes the record of every browser whose sign-in has run out: the policy
+ * keeps one record per browser you are signed in on, and Better Auth only
+ * clears an expired one if that browser comes back, which it never does once
+ * its cookie is gone. Its last use moves to the account's "updatedAt" first,
+ * so the inactive-account sweep still counts from the real last use.
+ */
+export const EXPIRED_SESSIONS_SQL = `with gone as (
+  delete from "session" where "expiresAt" < now()
+  returning "userId", "updatedAt"
+)
+update "user" u
+set "updatedAt" = g."lastUsed"
+from (
+  select "userId", max("updatedAt") as "lastUsed" from gone group by "userId"
+) g
+where u."id" = g."userId" and u."updatedAt" < g."lastUsed"`;
+
 /** The one thing the sweep asks of the database */
 export interface Queryable {
   query: (sql: string) => Promise<{ rowCount: number | null }>;
@@ -27,17 +45,22 @@ export const sweepInactive = async (pool: Queryable) => {
   return result.rowCount ?? 0;
 };
 
+export const sweepExpiredSessions = async (pool: Queryable) => {
+  await pool.query(EXPIRED_SESSIONS_SQL);
+};
+
 /** Sweeps once at startup, then every day */
 export const startSweeping = (pool: Queryable) => {
   const run = async () => {
     try {
+      await sweepExpiredSessions(pool);
       const deleted = await sweepInactive(pool);
 
       if (deleted > 0) {
         console.log(`deleted ${deleted} inactive account(s)`);
       }
     } catch (error) {
-      console.error("inactive-account sweep failed", error);
+      console.error("account sweep failed", error);
     }
   };
 
