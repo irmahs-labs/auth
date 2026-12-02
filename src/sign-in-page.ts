@@ -25,7 +25,8 @@ export const signInPage = (redirect: string): string =>
         </svg></span>
         <span>continue with Google</span>
       </button>
-      <p class="notice">Google shares your name, email address and profile picture with IrmaHS Labs, to sign you in to every irmahs.dev app. Nothing else is kept. <a href="https://irmahs.dev/privacy">How your data is used</a></p>
+      <p class="notice">Google shares your name, email address and profile picture with IrmaHS Labs, to sign you in to every irmahs.dev app. IrmaHS Labs keeps them with your Google account ID and one record per signed-in browser, and nothing else. <a href="https://irmahs.dev/privacy">How your data is used</a></p>
+      <p class="notice">To create an account you must be 15 or older, or have a parent’s or guardian’s agreement.</p>
     </div>
     <div id="signed-in" hidden>
       <a id="continue" class="button primary" href="#">continue</a>

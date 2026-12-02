@@ -29,10 +29,14 @@ export const auth = betterAuth({
       : undefined,
     // Apps store this id against their own rows, in their own databases.
     database: { generateId: "uuid" },
-    // Caddy puts the visitor's address here; without it every request would
-    // look like it came from the proxy, and rate limits would be shared. It
-    // is only held in memory for the rate limits, never stored.
-    ipAddress: { ipAddressHeaders: ["x-forwarded-for"] },
+    // Who is asking, for the rate limits (3 sign-ins per 10 seconds, 100
+    // other requests). Requests come through Cloudflare, then Caddy, which
+    // trusts no proxy and so sets X-Forwarded-For to the Cloudflare server
+    // that relayed the request: shared by many visitors, and one visitor
+    // spreads over many. Cloudflare names the visitor in CF-Connecting-IP.
+    // X-Forwarded-For stays for requests that skip Cloudflare (local runs).
+    // The address is only held in memory for the rate limits, never stored.
+    ipAddress: { ipAddressHeaders: ["cf-connecting-ip", "x-forwarded-for"] },
   },
   appName: "IrmaHS Labs",
   baseURL: env.authUrl,
